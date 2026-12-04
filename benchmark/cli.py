@@ -45,18 +45,20 @@ def parser() -> argparse.ArgumentParser:
     def split_args(p):
         p.add_argument("--split", type=Path, default=Path("splits/lite.jsonl"), help="相对于data-dir的评测索引；全池用full_pool.jsonl")
 
-    def provider_args(p):
-        p.add_argument("--provider", choices=("openai", "vercel", "openrouter", "codex-docker"), default="openai", help="API提供商或Codex Docker订阅后端")
+    def provider_args(p, *, allow_codex: bool = False):
+        choices = ("openai", "vercel", "openrouter", "codex-docker") if allow_codex else ("openai", "vercel", "openrouter")
+        help_text = "API提供商或Codex Docker订阅后端" if allow_codex else "API提供商"
+        p.add_argument("--provider", choices=choices, default="openai", help=help_text)
         p.add_argument("--model", required=True, help="提供商模型ID，例如gpt-6-astra或openai/gpt-6-astra")
         p.add_argument("--reasoning-effort", default=None, choices=("none", "minimal", "low", "medium", "high", "xhigh"), help="可选思考预算")
 
     p = command("build-refs", "将隔离目标章忠实转换为1400–2000字匿名四节细纲；会调用API")
     split_args(p)
-    provider_args(p)
+    provider_args(p, allow_codex=False)
 
     p = command("run-track", "运行Track A standard_summary或Track B open_agentic；会调用API")
     split_args(p)
-    provider_args(p)
+    provider_args(p, allow_codex=True)
     p.add_argument("--track", required=True, choices=("standard_summary", "open_agentic"), help="双赛道独立报告")
     p.add_argument("--run-id", required=True, help="冻结生成配置的运行ID；相同配置支持断点复用")
     p.add_argument("--rounds", type=int, choices=(1, 2), default=1, help="Track B可选第二轮自查；A仅一轮")

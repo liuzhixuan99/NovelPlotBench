@@ -77,6 +77,8 @@ def run_sample(data_dir: Path, sample: Sample, *, track: str, model: str, provid
         raise ValueError("Invalid track/rounds")
     if track == "standard_summary" and rounds != 1:
         raise ValueError("Track A uses exactly one generation; two-round loop belongs to Track B")
+    if provider == "codex-docker" and rounds != 1:
+        raise ValueError("codex-docker provider currently supports rounds=1 only")
     if provider != "codex-docker":
         client = client or Client(provider)
     with prefix_workspace(data_dir, sample, summaries=track == "standard_summary" or include_summaries) as folder:

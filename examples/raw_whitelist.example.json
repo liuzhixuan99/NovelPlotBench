@@ -1,8 +1,8 @@
 [
   {
-    "file": "示例书名—示例作者.jsonl",
+    "file": "示例书名—示例作者A.jsonl",
     "book": "示例书名",
-    "author": "示例作者",
+    "author": "示例作者A",
     "genre": "仙侠"
   }
 ]
