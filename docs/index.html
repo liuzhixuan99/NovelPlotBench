@@ -1,0 +1,960 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NovelPlotBench · 中文长篇网文剧情规划能力排行榜</title>
+<meta name="description" content="NovelPlotBench：中文长篇网文剧情规划能力排行榜与开源评测框架。评估大模型在阅读数十至数百章前文后，续写下一章剧情细纲的编剧能力。" />
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --surface-subtle: #f1f5f9;
+    --border: #e2e8f0;
+    --border-strong: #cbd5e1;
+    --text: #0f172a;
+    --text-secondary: #475569;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: #eff6ff;
+    --human: #7c3aed;
+    --human-soft: #f5f3ff;
+    --human-border: #ddd6fe;
+    --win: #059669;
+    --loss: #dc2626;
+    --warn: #d97706;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Noto Sans SC", "Segoe UI", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Top Navigation */
+  .navbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-inner {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    color: var(--text);
+    font-weight: 800;
+    font-size: 16px;
+    letter-spacing: -0.02em;
+  }
+  .brand-badge {
+    width: 28px;
+    height: 28px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #2563eb, #7c3aed);
+    color: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 800;
+  }
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--text-secondary);
+    font-size: 13.5px;
+    font-weight: 600;
+    padding: 6px 12px;
+    border-radius: 8px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-links a:hover {
+    background: var(--surface-subtle);
+    color: var(--text);
+  }
+  .nav-links a.nav-cta {
+    background: var(--text);
+    color: #fff;
+  }
+  .nav-links a.nav-cta:hover {
+    background: #1e293b;
+  }
+
+  /* Container */
+  .container {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 24px;
+  }
+
+  /* Hero */
+  .hero {
+    padding: 48px 0 32px;
+  }
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--accent-soft);
+    border: 1px solid #bfdbfe;
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  .hero h1 {
+    margin: 0 0 12px;
+    font-size: clamp(28px, 4vw, 40px);
+    line-height: 1.2;
+    font-weight: 850;
+    letter-spacing: -0.025em;
+    color: var(--text);
+  }
+  .hero .lead {
+    margin: 0 0 24px;
+    max-width: 760px;
+    font-size: 16px;
+    color: var(--text-secondary);
+  }
+  .hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 32px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 18px;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: all 0.15s;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--border-strong);
+  }
+  .btn-secondary:hover {
+    background: var(--surface-subtle);
+  }
+
+  /* Stat Strip */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  .stat-num {
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+  }
+  .stat-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    margin-top: 2px;
+  }
+  .stat-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Section */
+  section {
+    padding: 20px 0 28px;
+  }
+  .section-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .section-head h2 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+  .section-head p {
+    margin: 4px 0 0;
+    font-size: 13.5px;
+    color: var(--muted);
+  }
+
+  /* Segmented Tabs */
+  .segmented {
+    display: inline-flex;
+    background: var(--surface-subtle);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 3px;
+    gap: 3px;
+  }
+  .seg-btn {
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    padding: 7px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .seg-btn:hover {
+    color: var(--text);
+  }
+  .seg-btn.active {
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  }
+
+  /* Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+
+  /* Leaderboard Table */
+  .table-wrap {
+    overflow-x: auto;
+  }
+  table.lb {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+  }
+  table.lb th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    padding: 13px 16px;
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  table.lb th.sortable {
+    cursor: pointer;
+    user-select: none;
+  }
+  table.lb th.sortable:hover {
+    color: var(--text);
+  }
+  table.lb th.num, table.lb td.num {
+    text-align: right;
+  }
+  table.lb td {
+    padding: 14px 16px;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  table.lb tbody tr:last-child td {
+    border-bottom: none;
+  }
+  table.lb tbody tr.model-row:hover {
+    background: #f8fafc;
+  }
+  table.lb tbody tr.human-row {
+    background: var(--human-soft);
+  }
+  table.lb tbody tr.human-row td {
+    border-bottom: 1px solid var(--human-border);
+  }
+  .rank-cell {
+    font-weight: 800;
+    color: var(--muted);
+    width: 56px;
+  }
+  .rank-1 { color: #b45309; }
+  .rank-2 { color: #475569; }
+  .rank-3 { color: #9a3412; }
+  .model-name {
+    font-weight: 750;
+    color: var(--text);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px;
+  }
+  .human-name {
+    font-weight: 750;
+    color: var(--human);
+  }
+  .pill {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 650;
+    padding: 2px 8px;
+    border-radius: 999px;
+    line-height: 1.5;
+  }
+  .pill-agentic {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+  }
+  .pill-summary {
+    background: #f1f5f9;
+    color: #475569;
+    border: 1px solid #cbd5e1;
+  }
+  .pill-human {
+    background: #ede9fe;
+    color: var(--human);
+    border: 1px solid #ddd6fe;
+    margin-left: 8px;
+  }
+  .bar-cell {
+    min-width: 170px;
+    width: 24%;
+  }
+  .bar-track {
+    width: 100%;
+    height: 10px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+  }
+  .bar-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #3b82f6, #2563eb);
+  }
+  .bar-fill.human {
+    background: linear-gradient(90deg, #8b5cf6, #7c3aed);
+  }
+  .score-strong {
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .score-human {
+    font-weight: 800;
+    font-size: 15px;
+    color: var(--human);
+  }
+  .delta-neg {
+    font-weight: 700;
+    color: var(--loss);
+  }
+  .detail-link {
+    font-size: 12.5px;
+    font-weight: 650;
+    color: var(--accent);
+    text-decoration: none;
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid transparent;
+  }
+  .detail-link:hover {
+    background: var(--accent-soft);
+    border-color: #bfdbfe;
+  }
+  .card-foot {
+    padding: 12px 16px;
+    background: #f8fafc;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .card-foot a {
+    color: var(--accent);
+    font-weight: 650;
+    text-decoration: none;
+  }
+  .card-foot a:hover { text-decoration: underline; }
+
+  /* Dimension Breakdown */
+  .dim-card-body {
+    padding: 20px;
+  }
+  .dim-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+  .dim-select {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 13.5px;
+    font-weight: 650;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 7px 12px;
+    cursor: pointer;
+  }
+  .dim-callout {
+    font-size: 13px;
+    color: var(--text-secondary);
+    background: var(--surface-subtle);
+    padding: 6px 12px;
+    border-radius: 8px;
+  }
+  .dim-callout b { color: var(--text); }
+  .dim-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .dim-item {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: #fcfdff;
+  }
+  .dim-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 10px;
+  }
+  .dim-name {
+    font-size: 14px;
+    font-weight: 750;
+    color: var(--text);
+  }
+  .dim-max {
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 500;
+    margin-left: 4px;
+  }
+  .dim-gap {
+    font-size: 13px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+  .dim-bar-row {
+    display: grid;
+    grid-template-columns: 44px 1fr 48px;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 6px;
+    font-size: 12.5px;
+    font-variant-numeric: tabular-nums;
+  }
+  .dim-bar-row:last-child { margin-bottom: 0; }
+  .dim-bar-label { color: var(--muted); font-weight: 600; }
+  .dim-bar-val { text-align: right; font-weight: 700; }
+
+  /* Methodology & Findings Cards */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: var(--shadow);
+  }
+  .info-tag {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 750;
+    color: var(--accent);
+    background: var(--accent-soft);
+    padding: 2px 8px;
+    border-radius: 6px;
+    margin-bottom: 10px;
+  }
+  .info-card h3 {
+    margin: 0 0 8px;
+    font-size: 15.5px;
+    font-weight: 750;
+  }
+  .info-card p {
+    margin: 0;
+    font-size: 13.5px;
+    color: var(--text-secondary);
+  }
+
+  /* Footer */
+  footer {
+    margin-top: 28px;
+    border-top: 1px solid var(--border);
+    padding: 24px 0 36px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .footer-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .footer-links {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .footer-links a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .footer-links a:hover { color: var(--accent); }
+
+  @media (max-width: 900px) {
+    .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .dim-grid, .info-grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 600px) {
+    .nav-links a:not(.nav-cta) { display: none; }
+    .hero { padding: 32px 0 20px; }
+    .stats-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="brand" href="./index.html">
+      <span class="brand-badge">NP</span>
+      <span>NovelPlotBench</span>
+    </a>
+    <div class="nav-links">
+      <a href="#leaderboard">排行榜</a>
+      <a href="#dimensions">四维拆解</a>
+      <a href="#methodology">评测机制</a>
+      <a href="./details.html">逐题细纲对照 →</a>
+      <a class="nav-cta" href="https://github.com/liuzhixuan99/NovelPlotBench" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
+  </div>
+</nav>
+
+<main class="container">
+  <section class="hero">
+    <div class="eyebrow">Long-Form Chinese Web Novel Benchmark · v0.1</div>
+    <h1>AI 距离优秀网文作者还有多远？</h1>
+    <p class="lead">
+      <strong>NovelPlotBench</strong> 是一个评估大语言模型<strong>长篇中文网文剧情规划能力</strong>的基准测试。给定一部长篇小说的前 N 章（N ≥ 50），模型需设计第 N+1 章的四小节剧情细纲，并与原著转换的匿名参考细纲进行正反双序盲评。
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="./details.html">查看 20 题逐题细纲对照 →</a>
+      <a class="btn btn-secondary" href="https://github.com/liuzhixuan99/NovelPlotBench" target="_blank" rel="noopener noreferrer">GitHub 开源框架 ↗</a>
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-num">20</div>
+        <div class="stat-label">分层评测样本</div>
+        <div class="stat-sub">跨题材 · 前文深度 50–900+ 章</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">4</div>
+        <div class="stat-label">参评前沿模型</div>
+        <div class="stat-sub">2 种模式共 8 组评测配置</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">5.0%</div>
+        <div class="stat-label">最佳模型对原著胜率</div>
+        <div class="stat-sub">最佳配置平均分差 −12.30</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-num">95–100%</div>
+        <div class="stat-label">正反双序盲评一致率</div>
+        <div class="stat-sub">裁判：gpt-6-astra (high)</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="leaderboard">
+    <div class="section-head">
+      <div>
+        <h2>总榜排名（Leaderboard）</h2>
+        <p>百分制四维评分 + 逐字摘录原句的 AI 表达扣分（0 至 −25）；点开每行右侧链接可查看该配置的全部 20 题细纲与评语。</p>
+      </div>
+      <div class="segmented" role="tablist" aria-label="评测模式切换">
+        <button class="seg-btn active" id="tab-open_agentic" onclick="setTrack('open_agentic')">自主检索模式</button>
+        <button class="seg-btn" id="tab-standard_summary" onclick="setTrack('standard_summary')">摘要模式</button>
+        <button class="seg-btn" id="tab-all" onclick="setTrack('all')">全部对比</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="table-wrap">
+        <table class="lb">
+          <thead>
+            <tr>
+              <th>排名</th>
+              <th>模型</th>
+              <th>评测模式</th>
+              <th>百分制得分</th>
+              <th class="num sortable" onclick="setSort('model_score')">均分 <span id="sort-model_score">↓</span></th>
+              <th class="num sortable" onclick="setSort('delta')">分差 Δ <span id="sort-delta"></span></th>
+              <th class="num sortable" onclick="setSort('win_rate')">对原著胜率 <span id="sort-win_rate"></span></th>
+              <th class="num sortable" onclick="setSort('order_agreement')">一致率 <span id="sort-order_agreement"></span></th>
+              <th class="num">逐题细节</th>
+            </tr>
+          </thead>
+          <tbody id="lbBody"></tbody>
+        </table>
+      </div>
+      <div class="card-foot">
+        <span>注：原著参考细纲（Human）在各模型对照组中的均分为 87.88–89.28；疑似记忆污染标记率均为 0.0%。</span>
+        <a href="./details.html">打开 20 题完整细纲对照与裁判记录 →</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="dimensions">
+    <div class="section-head">
+      <div>
+        <h2>四维度能力拆解</h2>
+        <p>模型并非输在“记不住设定”或“逻辑出错”，而是主要输在商业网文的节奏控制、气质贴合与看点落点。</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="dim-card-body">
+        <div class="dim-controls">
+          <select id="dimModelSelect" class="dim-select" onchange="renderDimensions()"></select>
+          <div class="dim-callout" id="dimCallout"></div>
+        </div>
+        <div class="dim-grid" id="dimGrid"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="methodology">
+    <div class="section-head">
+      <div>
+        <h2>核心评测机制</h2>
+        <p>聚焦“编剧能力”而非表面文笔，尽量消除顺序偏见与套话刷分。</p>
+      </div>
+    </div>
+
+    <div class="info-grid">
+      <div class="info-card">
+        <span class="info-tag">任务设计</span>
+        <h3>评细纲而非正文，剥离文笔干扰</h3>
+        <p>要求模型输出对应约 3000 字正文的四小节剧情细纲（1200–2200 字大白话），与原著忠实转换的同构匿名细纲同场对比，聚焦推进、动机、张力与章末钩子。</p>
+      </div>
+      <div class="info-card">
+        <span class="info-tag">双赛道对照</span>
+        <h3>摘要直出 vs 只读沙盒自主检索</h3>
+        <p>同一批样本同时评测 <code>standard_summary</code>（逐章摘要 + 近 3 章）与 <code>open_agentic</code>（只读断网环境自主检索第 1..N 章），物理隔离第 N+1 章及后续内容。</p>
+      </div>
+      <div class="info-card">
+        <span class="info-tag">盲评校准</span>
+        <h3>正反双序盲评 + 原句核验扣分</h3>
+        <p>每题独立交换顺序评两次取均值；针对翻译腔、机械排比、说教汇报、强行升华等五类 AI 毛病设置最高 −25 扣分，且必须逐字摘录原句由程序自动核验。</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-inner">
+    <div>NovelPlotBench · 开源代码采用 MIT License · 评测展示数据仅作研究与评测展示</div>
+    <div class="footer-links">
+      <a href="./details.html">逐题细纲对照</a>
+      <a href="https://github.com/liuzhixuan99/NovelPlotBench/blob/main/results/benchmark_results_20.json" target="_blank" rel="noopener noreferrer">原始 JSON 数据</a>
+      <a href="https://github.com/liuzhixuan99/NovelPlotBench" target="_blank" rel="noopener noreferrer">GitHub 仓库</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+const LEADERBOARD = [
+  {
+    model: "gpt-6.2-astra",
+    track: "open_agentic",
+    model_score: 75.58,
+    human_score: 87.88,
+    delta: -12.30,
+    win_rate: 5.0,
+    order_agreement: 100.0,
+    model_dims: { rhythm_and_style_fit: 24.52, reader_appeal_and_hook: 21.55, character_and_world: 16.23, canon_and_logic_floor: 13.28 },
+    human_dims: { rhythm_and_style_fit: 30.80, reader_appeal_and_hook: 25.88, character_and_world: 17.65, canon_and_logic_floor: 13.60 }
+  },
+  {
+    model: "gpt-6.2-astra",
+    track: "standard_summary",
+    model_score: 74.47,
+    human_score: 88.10,
+    delta: -13.62,
+    win_rate: 5.0,
+    order_agreement: 95.0,
+    model_dims: { rhythm_and_style_fit: 24.40, reader_appeal_and_hook: 21.18, character_and_world: 16.02, canon_and_logic_floor: 12.88 },
+    human_dims: { rhythm_and_style_fit: 30.85, reader_appeal_and_hook: 25.82, character_and_world: 17.62, canon_and_logic_floor: 13.85 }
+  },
+  {
+    model: "gpt-6.2-sol",
+    track: "open_agentic",
+    model_score: 70.75,
+    human_score: 88.62,
+    delta: -17.88,
+    win_rate: 0.0,
+    order_agreement: 100.0,
+    model_dims: { rhythm_and_style_fit: 22.95, reader_appeal_and_hook: 18.75, character_and_world: 15.95, canon_and_logic_floor: 13.10 },
+    human_dims: { rhythm_and_style_fit: 31.07, reader_appeal_and_hook: 26.25, character_and_world: 17.80, canon_and_logic_floor: 13.50 }
+  },
+  {
+    model: "gpt-6-astra",
+    track: "open_agentic",
+    model_score: 70.12,
+    human_score: 88.83,
+    delta: -18.70,
+    win_rate: 5.0,
+    order_agreement: 95.0,
+    model_dims: { rhythm_and_style_fit: 22.73, reader_appeal_and_hook: 17.52, character_and_world: 15.88, canon_and_logic_floor: 14.00 },
+    human_dims: { rhythm_and_style_fit: 31.02, reader_appeal_and_hook: 26.25, character_and_world: 17.85, canon_and_logic_floor: 13.70 }
+  },
+  {
+    model: "gpt-6.1-sol",
+    track: "open_agentic",
+    model_score: 69.42,
+    human_score: 88.90,
+    delta: -19.48,
+    win_rate: 0.0,
+    order_agreement: 100.0,
+    model_dims: { rhythm_and_style_fit: 22.52, reader_appeal_and_hook: 17.95, character_and_world: 15.47, canon_and_logic_floor: 13.88 },
+    human_dims: { rhythm_and_style_fit: 31.00, reader_appeal_and_hook: 26.43, character_and_world: 17.93, canon_and_logic_floor: 13.55 }
+  },
+  {
+    model: "gpt-6.2-sol",
+    track: "standard_summary",
+    model_score: 68.70,
+    human_score: 88.92,
+    delta: -20.23,
+    win_rate: 0.0,
+    order_agreement: 100.0,
+    model_dims: { rhythm_and_style_fit: 22.07, reader_appeal_and_hook: 18.35, character_and_world: 15.25, canon_and_logic_floor: 13.10 },
+    human_dims: { rhythm_and_style_fit: 31.10, reader_appeal_and_hook: 26.40, character_and_world: 17.77, canon_and_logic_floor: 13.72 }
+  },
+  {
+    model: "gpt-6-astra",
+    track: "standard_summary",
+    model_score: 67.25,
+    human_score: 89.22,
+    delta: -21.98,
+    win_rate: 0.0,
+    order_agreement: 100.0,
+    model_dims: { rhythm_and_style_fit: 21.95, reader_appeal_and_hook: 17.75, character_and_world: 15.00, canon_and_logic_floor: 13.40 },
+    human_dims: { rhythm_and_style_fit: 31.07, reader_appeal_and_hook: 26.32, character_and_world: 18.00, canon_and_logic_floor: 13.82 }
+  },
+  {
+    model: "gpt-6.1-sol",
+    track: "standard_summary",
+    model_score: 65.33,
+    human_score: 89.28,
+    delta: -23.95,
+    win_rate: 0.0,
+    order_agreement: 100.0,
+    model_dims: { rhythm_and_style_fit: 21.73, reader_appeal_and_hook: 17.18, character_and_world: 14.60, canon_and_logic_floor: 12.97 },
+    human_dims: { rhythm_and_style_fit: 31.25, reader_appeal_and_hook: 26.48, character_and_world: 17.93, canon_and_logic_floor: 13.62 }
+  }
+];
+
+const DIMS = [
+  ["rhythm_and_style_fit", "节奏与气质", 35],
+  ["reader_appeal_and_hook", "看点与落点", 30],
+  ["character_and_world", "人物与衔接", 20],
+  ["canon_and_logic_floor", "设定与逻辑", 15]
+];
+
+let activeTrack = "open_agentic";
+let sortKey = "model_score";
+let sortAsc = false;
+
+function trackBadge(tr) {
+  return tr === "open_agentic"
+    ? '<span class="pill pill-agentic">自主检索</span>'
+    : '<span class="pill pill-summary">摘要模式</span>';
+}
+
+function trackName(tr) {
+  return tr === "open_agentic" ? "自主检索模式" : "摘要模式";
+}
+
+function setTrack(tr) {
+  activeTrack = tr;
+  ["open_agentic", "standard_summary", "all"].forEach(id => {
+    document.getElementById("tab-" + id).classList.toggle("active", id === tr);
+  });
+  renderLeaderboard();
+}
+
+function setSort(key) {
+  if (sortKey === key) {
+    sortAsc = !sortAsc;
+  } else {
+    sortKey = key;
+    sortAsc = false;
+  }
+  ["model_score", "delta", "win_rate", "order_agreement"].forEach(k => {
+    const el = document.getElementById("sort-" + k);
+    el.textContent = k === sortKey ? (sortAsc ? "↑" : "↓") : "";
+  });
+  renderLeaderboard();
+}
+
+function renderLeaderboard() {
+  const rows = LEADERBOARD
+    .filter(r => activeTrack === "all" || r.track === activeTrack)
+    .slice()
+    .sort((a, b) => sortAsc ? a[sortKey] - b[sortKey] : b[sortKey] - a[sortKey]);
+
+  const refScore = activeTrack === "all"
+    ? (rows.reduce((s, r) => s + r.human_score, 0) / rows.length)
+    : rows[0].human_score;
+
+  const humanRow = `
+    <tr class="human-row">
+      <td class="rank-cell">基准</td>
+      <td><span class="human-name">原著参考细纲</span><span class="pill pill-human">Human</span></td>
+      <td><span style="color:var(--muted);font-size:12.5px">对照基线</span></td>
+      <td class="bar-cell"><div class="bar-track"><div class="bar-fill human" style="width:${refScore.toFixed(1)}%"></div></div></td>
+      <td class="num score-human">${refScore.toFixed(2)}</td>
+      <td class="num" style="color:var(--muted)">—</td>
+      <td class="num" style="color:var(--muted)">—</td>
+      <td class="num" style="color:var(--muted)">—</td>
+      <td class="num"><a class="detail-link" href="./details.html">查看对照 →</a></td>
+    </tr>`;
+
+  const modelRows = rows.map((r, i) => {
+    const rankCls = i < 3 ? `rank-${i + 1}` : "";
+    const detailUrl = `./details.html?model=${encodeURIComponent(r.model)}&track=${encodeURIComponent(r.track)}`;
+    return `
+      <tr class="model-row">
+        <td class="rank-cell ${rankCls}">#${i + 1}</td>
+        <td><span class="model-name">${r.model}</span></td>
+        <td>${trackBadge(r.track)}</td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:${r.model_score.toFixed(1)}%"></div></div></td>
+        <td class="num score-strong">${r.model_score.toFixed(2)}</td>
+        <td class="num delta-neg">${r.delta.toFixed(2)}</td>
+        <td class="num">${r.win_rate.toFixed(1)}%</td>
+        <td class="num">${r.order_agreement.toFixed(1)}%</td>
+        <td class="num"><a class="detail-link" href="${detailUrl}">逐题详情 →</a></td>
+      </tr>`;
+  }).join("");
+
+  document.getElementById("lbBody").innerHTML = humanRow + modelRows;
+}
+
+function initDimSelect() {
+  const sel = document.getElementById("dimModelSelect");
+  sel.innerHTML = LEADERBOARD.map((r, idx) =>
+    `<option value="${idx}">${r.model} · ${trackName(r.track)}（${r.model_score.toFixed(2)} 分）</option>`
+  ).join("");
+  sel.value = "0";
+}
+
+function renderDimensions() {
+  const idx = Number(document.getElementById("dimModelSelect").value || 0);
+  const r = LEADERBOARD[idx];
+  const topTwoGap = (r.model_dims.rhythm_and_style_fit - r.human_dims.rhythm_and_style_fit)
+                  + (r.model_dims.reader_appeal_and_hook - r.human_dims.reader_appeal_and_hook);
+  const share = Math.min(100, Math.round((Math.abs(topTwoGap) / Math.abs(r.delta)) * 100));
+  document.getElementById("dimCallout").innerHTML =
+    `总分差 <b>${r.delta.toFixed(2)}</b>，其中「节奏与气质 + 看点与落点」占 <b>${share}%</b>（${topTwoGap.toFixed(2)} 分）`;
+
+  document.getElementById("dimGrid").innerHTML = DIMS.map(([key, label, maxv]) => {
+    const mv = r.model_dims[key];
+    const hv = r.human_dims[key];
+    const diff = mv - hv;
+    const diffColor = diff >= 0 ? "var(--win)" : (Math.abs(diff) > 3 ? "var(--loss)" : "var(--warn)");
+    return `
+      <div class="dim-item">
+        <div class="dim-top">
+          <span class="dim-name">${label}<span class="dim-max">/${maxv}</span></span>
+          <span class="dim-gap" style="color:${diffColor}">${diff >= 0 ? "+" : ""}${diff.toFixed(2)}</span>
+        </div>
+        <div class="dim-bar-row">
+          <span class="dim-bar-label">模型</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${(mv / maxv * 100).toFixed(1)}%"></div></div>
+          <span class="dim-bar-val">${mv.toFixed(2)}</span>
+        </div>
+        <div class="dim-bar-row">
+          <span class="dim-bar-label">原著</span>
+          <div class="bar-track"><div class="bar-fill human" style="width:${(hv / maxv * 100).toFixed(1)}%"></div></div>
+          <span class="dim-bar-val" style="color:var(--human)">${hv.toFixed(2)}</span>
+        </div>
+      </div>`;
+  }).join("");
+}
+
+initDimSelect();
+renderLeaderboard();
+renderDimensions();
+</script>
+</body>
+</html>
