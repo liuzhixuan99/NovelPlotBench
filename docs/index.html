@@ -620,7 +620,7 @@
       <div class="stat-card">
         <div class="stat-num">8</div>
         <div class="stat-label">参评前沿模型</div>
-        <div class="stat-sub">5 大模型家族 · 12 组评测配置</div>
+        <div class="stat-sub">5 大模型家族 · 双赛道 16 组配置</div>
       </div>
       <div class="stat-card">
         <div class="stat-num">5.0%</div>
@@ -642,9 +642,9 @@
         <p>百分制四维评分 + 逐字摘录原句的 AI 表达扣分（0 至 −25）；点开每行右侧链接可查看该配置的全部 20 题细纲与评语。</p>
       </div>
       <div class="segmented" role="tablist" aria-label="评测模式切换">
-        <button class="seg-btn active" id="tab-all" onclick="setTrack('all')">全部总榜 (12)</button>
+        <button class="seg-btn active" id="tab-all" onclick="setTrack('all')">全部总榜 (16)</button>
         <button class="seg-btn" id="tab-standard_summary" onclick="setTrack('standard_summary')">摘要模式 · 8 模型同场</button>
-        <button class="seg-btn" id="tab-open_agentic" onclick="setTrack('open_agentic')">自主检索模式 (4)</button>
+        <button class="seg-btn" id="tab-open_agentic" onclick="setTrack('open_agentic')">自主检索模式 · 8 模型同场</button>
       </div>
     </div>
 
@@ -735,136 +735,340 @@
 <script>
 const LEADERBOARD = [
   {
-    model: "gpt-6.2-astra",
-    track: "open_agentic",
-    model_score: 75.58,
-    human_score: 87.88,
-    delta: -12.30,
-    win_rate: 5.0,
-    order_agreement: 100.0,
-    model_dims: { rhythm_and_style_fit: 24.52, reader_appeal_and_hook: 21.55, character_and_world: 16.23, canon_and_logic_floor: 13.28 },
-    human_dims: { rhythm_and_style_fit: 30.80, reader_appeal_and_hook: 25.88, character_and_world: 17.65, canon_and_logic_floor: 13.60 }
+    "model": "gpt-6.2-astra",
+    "track": "open_agentic",
+    "model_score": 75.58,
+    "human_score": 87.88,
+    "delta": -12.3,
+    "win_rate": 5.0,
+    "order_agreement": 100.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 24.52,
+      "reader_appeal_and_hook": 21.55,
+      "character_and_world": 16.23,
+      "canon_and_logic_floor": 13.28
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 30.8,
+      "reader_appeal_and_hook": 25.88,
+      "character_and_world": 17.65,
+      "canon_and_logic_floor": 13.6
+    }
   },
   {
-    model: "gpt-6.2-astra",
-    track: "standard_summary",
-    model_score: 74.47,
-    human_score: 88.10,
-    delta: -13.62,
-    win_rate: 5.0,
-    order_agreement: 95.0,
-    model_dims: { rhythm_and_style_fit: 24.40, reader_appeal_and_hook: 21.18, character_and_world: 16.02, canon_and_logic_floor: 12.88 },
-    human_dims: { rhythm_and_style_fit: 30.85, reader_appeal_and_hook: 25.82, character_and_world: 17.62, canon_and_logic_floor: 13.85 }
+    "model": "gpt-6.2-astra",
+    "track": "standard_summary",
+    "model_score": 74.47,
+    "human_score": 88.1,
+    "delta": -13.62,
+    "win_rate": 5.0,
+    "order_agreement": 95.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 24.4,
+      "reader_appeal_and_hook": 21.18,
+      "character_and_world": 16.02,
+      "canon_and_logic_floor": 12.88
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 30.85,
+      "reader_appeal_and_hook": 25.82,
+      "character_and_world": 17.62,
+      "canon_and_logic_floor": 13.85
+    }
   },
   {
-    model: "gpt-6.2-sol",
-    track: "open_agentic",
-    model_score: 70.75,
-    human_score: 88.62,
-    delta: -17.88,
-    win_rate: 0.0,
-    order_agreement: 100.0,
-    model_dims: { rhythm_and_style_fit: 22.95, reader_appeal_and_hook: 18.75, character_and_world: 15.95, canon_and_logic_floor: 13.10 },
-    human_dims: { rhythm_and_style_fit: 31.07, reader_appeal_and_hook: 26.25, character_and_world: 17.80, canon_and_logic_floor: 13.50 }
+    "model": "gpt-6.2-sol",
+    "track": "open_agentic",
+    "model_score": 70.75,
+    "human_score": 88.62,
+    "delta": -17.88,
+    "win_rate": 0.0,
+    "order_agreement": 100.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 22.95,
+      "reader_appeal_and_hook": 18.75,
+      "character_and_world": 15.95,
+      "canon_and_logic_floor": 13.1
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 31.07,
+      "reader_appeal_and_hook": 26.25,
+      "character_and_world": 17.8,
+      "canon_and_logic_floor": 13.5
+    }
   },
   {
-    model: "gpt-6-astra",
-    track: "open_agentic",
-    model_score: 70.12,
-    human_score: 88.83,
-    delta: -18.70,
-    win_rate: 5.0,
-    order_agreement: 95.0,
-    model_dims: { rhythm_and_style_fit: 22.73, reader_appeal_and_hook: 17.52, character_and_world: 15.88, canon_and_logic_floor: 14.00 },
-    human_dims: { rhythm_and_style_fit: 31.02, reader_appeal_and_hook: 26.25, character_and_world: 17.85, canon_and_logic_floor: 13.70 }
+    "model": "gpt-6-astra",
+    "track": "open_agentic",
+    "model_score": 70.12,
+    "human_score": 88.83,
+    "delta": -18.7,
+    "win_rate": 5.0,
+    "order_agreement": 95.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 22.73,
+      "reader_appeal_and_hook": 17.52,
+      "character_and_world": 15.88,
+      "canon_and_logic_floor": 14.0
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 31.02,
+      "reader_appeal_and_hook": 26.25,
+      "character_and_world": 17.85,
+      "canon_and_logic_floor": 13.7
+    }
   },
   {
-    model: "gpt-6.1-sol",
-    track: "open_agentic",
-    model_score: 69.42,
-    human_score: 88.90,
-    delta: -19.48,
-    win_rate: 0.0,
-    order_agreement: 100.0,
-    model_dims: { rhythm_and_style_fit: 22.52, reader_appeal_and_hook: 17.95, character_and_world: 15.47, canon_and_logic_floor: 13.88 },
-    human_dims: { rhythm_and_style_fit: 31.00, reader_appeal_and_hook: 26.43, character_and_world: 17.93, canon_and_logic_floor: 13.55 }
+    "model": "gpt-6.1-sol",
+    "track": "open_agentic",
+    "model_score": 69.42,
+    "human_score": 88.9,
+    "delta": -19.48,
+    "win_rate": 0.0,
+    "order_agreement": 100.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 22.52,
+      "reader_appeal_and_hook": 17.95,
+      "character_and_world": 15.47,
+      "canon_and_logic_floor": 13.88
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 31.0,
+      "reader_appeal_and_hook": 26.43,
+      "character_and_world": 17.93,
+      "canon_and_logic_floor": 13.55
+    }
   },
   {
-    model: "gpt-6.2-sol",
-    track: "standard_summary",
-    model_score: 68.70,
-    human_score: 88.92,
-    delta: -20.23,
-    win_rate: 0.0,
-    order_agreement: 100.0,
-    model_dims: { rhythm_and_style_fit: 22.07, reader_appeal_and_hook: 18.35, character_and_world: 15.25, canon_and_logic_floor: 13.10 },
-    human_dims: { rhythm_and_style_fit: 31.10, reader_appeal_and_hook: 26.40, character_and_world: 17.77, canon_and_logic_floor: 13.72 }
+    "model": "gpt-6.2-sol",
+    "track": "standard_summary",
+    "model_score": 68.7,
+    "human_score": 88.92,
+    "delta": -20.23,
+    "win_rate": 0.0,
+    "order_agreement": 100.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 22.07,
+      "reader_appeal_and_hook": 18.35,
+      "character_and_world": 15.25,
+      "canon_and_logic_floor": 13.1
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 31.1,
+      "reader_appeal_and_hook": 26.4,
+      "character_and_world": 17.77,
+      "canon_and_logic_floor": 13.72
+    }
   },
   {
-    model: "gpt-6-astra",
-    track: "standard_summary",
-    model_score: 67.25,
-    human_score: 89.22,
-    delta: -21.98,
-    win_rate: 0.0,
-    order_agreement: 100.0,
-    model_dims: { rhythm_and_style_fit: 21.95, reader_appeal_and_hook: 17.75, character_and_world: 15.00, canon_and_logic_floor: 13.40 },
-    human_dims: { rhythm_and_style_fit: 31.07, reader_appeal_and_hook: 26.32, character_and_world: 18.00, canon_and_logic_floor: 13.82 }
+    "model": "qwen/qwen4-max",
+    "track": "open_agentic",
+    "model_score": 67.97,
+    "human_score": 88.65,
+    "delta": -20.68,
+    "win_rate": 0.0,
+    "order_agreement": 100.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 23.05,
+      "reader_appeal_and_hook": 22.25,
+      "character_and_world": 13.28,
+      "canon_and_logic_floor": 10.03
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 30.9,
+      "reader_appeal_and_hook": 25.85,
+      "character_and_world": 18.12,
+      "canon_and_logic_floor": 13.88
+    }
   },
   {
-    model: "gpt-6.1-sol",
-    track: "standard_summary",
-    model_score: 65.33,
-    human_score: 89.28,
-    delta: -23.95,
-    win_rate: 0.0,
-    order_agreement: 100.0,
-    model_dims: { rhythm_and_style_fit: 21.73, reader_appeal_and_hook: 17.18, character_and_world: 14.60, canon_and_logic_floor: 12.97 },
-    human_dims: { rhythm_and_style_fit: 31.25, reader_appeal_and_hook: 26.48, character_and_world: 17.93, canon_and_logic_floor: 13.62 }
+    "model": "gpt-6-astra",
+    "track": "standard_summary",
+    "model_score": 67.25,
+    "human_score": 89.22,
+    "delta": -21.98,
+    "win_rate": 0.0,
+    "order_agreement": 100.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 21.95,
+      "reader_appeal_and_hook": 17.75,
+      "character_and_world": 15.0,
+      "canon_and_logic_floor": 13.4
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 31.07,
+      "reader_appeal_and_hook": 26.32,
+      "character_and_world": 18.0,
+      "canon_and_logic_floor": 13.82
+    }
   },
   {
-    model: "qwen/qwen4-max",
-    track: "standard_summary",
-    model_score: 64.30,
-    human_score: 88.30,
-    delta: -24.00,
-    win_rate: 0.0,
-    order_agreement: 100.0,
-    model_dims: { rhythm_and_style_fit: 22.00, reader_appeal_and_hook: 21.82, character_and_world: 12.55, canon_and_logic_floor: 8.60 },
-    human_dims: { rhythm_and_style_fit: 30.93, reader_appeal_and_hook: 25.75, character_and_world: 18.02, canon_and_logic_floor: 13.60 }
+    "model": "gpt-6.1-sol",
+    "track": "standard_summary",
+    "model_score": 65.33,
+    "human_score": 89.28,
+    "delta": -23.95,
+    "win_rate": 0.0,
+    "order_agreement": 100.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 21.73,
+      "reader_appeal_and_hook": 17.18,
+      "character_and_world": 14.6,
+      "canon_and_logic_floor": 12.97
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 31.25,
+      "reader_appeal_and_hook": 26.48,
+      "character_and_world": 17.93,
+      "canon_and_logic_floor": 13.62
+    }
   },
   {
-    model: "z-ai/glm-5.4",
-    track: "standard_summary",
-    model_score: 60.17,
-    human_score: 89.03,
-    delta: -28.85,
-    win_rate: 0.0,
-    order_agreement: 100.0,
-    model_dims: { rhythm_and_style_fit: 20.88, reader_appeal_and_hook: 19.75, character_and_world: 11.88, canon_and_logic_floor: 8.40 },
-    human_dims: { rhythm_and_style_fit: 31.15, reader_appeal_and_hook: 25.93, character_and_world: 18.05, canon_and_logic_floor: 13.90 }
+    "model": "qwen/qwen4-max",
+    "track": "standard_summary",
+    "model_score": 64.3,
+    "human_score": 88.3,
+    "delta": -24.0,
+    "win_rate": 0.0,
+    "order_agreement": 100.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 22.0,
+      "reader_appeal_and_hook": 21.82,
+      "character_and_world": 12.55,
+      "canon_and_logic_floor": 8.6
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 30.93,
+      "reader_appeal_and_hook": 25.75,
+      "character_and_world": 18.02,
+      "canon_and_logic_floor": 13.6
+    }
   },
   {
-    model: "minimax/minimax-m4",
-    track: "standard_summary",
-    model_score: 58.30,
-    human_score: 89.08,
-    delta: -30.77,
-    win_rate: 0.0,
-    order_agreement: 100.0,
-    model_dims: { rhythm_and_style_fit: 19.68, reader_appeal_and_hook: 19.80, character_and_world: 11.90, canon_and_logic_floor: 9.15 },
-    human_dims: { rhythm_and_style_fit: 31.20, reader_appeal_and_hook: 26.02, character_and_world: 18.10, canon_and_logic_floor: 13.75 }
+    "model": "minimax/minimax-m4",
+    "track": "open_agentic",
+    "model_score": 62.73,
+    "human_score": 88.3,
+    "delta": -25.57,
+    "win_rate": 0.0,
+    "order_agreement": 100.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 21.0,
+      "reader_appeal_and_hook": 21.93,
+      "character_and_world": 12.12,
+      "canon_and_logic_floor": 8.28
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 31.12,
+      "reader_appeal_and_hook": 25.48,
+      "character_and_world": 18.0,
+      "canon_and_logic_floor": 13.7
+    }
   },
   {
-    model: "deepseek/deepseek-v4.1-flash-1017",
-    track: "standard_summary",
-    model_score: 52.50,
-    human_score: 89.05,
-    delta: -36.55,
-    win_rate: 0.0,
-    order_agreement: 100.0,
-    model_dims: { rhythm_and_style_fit: 18.50, reader_appeal_and_hook: 17.07, character_and_world: 10.72, canon_and_logic_floor: 7.05 },
-    human_dims: { rhythm_and_style_fit: 31.18, reader_appeal_and_hook: 26.05, character_and_world: 18.07, canon_and_logic_floor: 13.75 }
+    "model": "z-ai/glm-5.4",
+    "track": "open_agentic",
+    "model_score": 62.7,
+    "human_score": 88.55,
+    "delta": -25.85,
+    "win_rate": 0.0,
+    "order_agreement": 100.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 21.7,
+      "reader_appeal_and_hook": 21.35,
+      "character_and_world": 12.38,
+      "canon_and_logic_floor": 8.18
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 31.15,
+      "reader_appeal_and_hook": 25.77,
+      "character_and_world": 18.07,
+      "canon_and_logic_floor": 13.55
+    }
+  },
+  {
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "track": "open_agentic",
+    "model_score": 62.3,
+    "human_score": 88.35,
+    "delta": -26.05,
+    "win_rate": 5.0,
+    "order_agreement": 100.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 21.02,
+      "reader_appeal_and_hook": 21.88,
+      "character_and_world": 11.85,
+      "canon_and_logic_floor": 8.03
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 30.98,
+      "reader_appeal_and_hook": 25.43,
+      "character_and_world": 18.15,
+      "canon_and_logic_floor": 13.8
+    }
+  },
+  {
+    "model": "z-ai/glm-5.4",
+    "track": "standard_summary",
+    "model_score": 60.17,
+    "human_score": 89.03,
+    "delta": -28.85,
+    "win_rate": 0.0,
+    "order_agreement": 100.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 20.88,
+      "reader_appeal_and_hook": 19.75,
+      "character_and_world": 11.88,
+      "canon_and_logic_floor": 8.4
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 31.15,
+      "reader_appeal_and_hook": 25.93,
+      "character_and_world": 18.05,
+      "canon_and_logic_floor": 13.9
+    }
+  },
+  {
+    "model": "minimax/minimax-m4",
+    "track": "standard_summary",
+    "model_score": 58.3,
+    "human_score": 89.08,
+    "delta": -30.77,
+    "win_rate": 0.0,
+    "order_agreement": 100.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 19.68,
+      "reader_appeal_and_hook": 19.8,
+      "character_and_world": 11.9,
+      "canon_and_logic_floor": 9.15
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 31.2,
+      "reader_appeal_and_hook": 26.02,
+      "character_and_world": 18.1,
+      "canon_and_logic_floor": 13.75
+    }
+  },
+  {
+    "model": "deepseek/deepseek-v4.1-flash-1017",
+    "track": "standard_summary",
+    "model_score": 52.5,
+    "human_score": 89.05,
+    "delta": -36.55,
+    "win_rate": 0.0,
+    "order_agreement": 100.0,
+    "model_dims": {
+      "rhythm_and_style_fit": 18.5,
+      "reader_appeal_and_hook": 17.07,
+      "character_and_world": 10.72,
+      "canon_and_logic_floor": 7.05
+    },
+    "human_dims": {
+      "rhythm_and_style_fit": 31.18,
+      "reader_appeal_and_hook": 26.05,
+      "character_and_world": 18.07,
+      "canon_and_logic_floor": 13.75
+    }
   }
 ];
 
