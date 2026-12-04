@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.runtime/
+.test_tmp/
+.codex_empty_cwd/
+data/
+.env
+.env.*
+*auth*.json

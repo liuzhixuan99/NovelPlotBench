@@ -1,0 +1,11 @@
+{
+  "author_to_split": {
+    "示例作者A": "train",
+    "示例作者B": "val"
+  },
+  "groups": {
+    "train": ["示例作者A"],
+    "val": ["示例作者B"],
+    "test": []
+  }
+}

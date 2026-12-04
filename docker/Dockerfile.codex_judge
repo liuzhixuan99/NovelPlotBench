@@ -1,0 +1,10 @@
+FROM node:22-slim
+
+# Build with: docker build -f docker/Dockerfile.codex_judge -t novelplotbench-judge:latest .
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends python3 ca-certificates ripgrep \
+    && rm -rf /var/lib/apt/lists/* \
+    && npm install -g @openai/codex \
+    && npm cache clean --force
+
+WORKDIR /workspace
