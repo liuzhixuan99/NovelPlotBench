@@ -22,7 +22,7 @@
 ## 排行榜（20 样本 · 双赛道 16 组配置）
 
 评测配置说明：
-- **生成设置**：所有模型均运行单轮（`rounds = 1`），**思考强度统一设为 `high`**（OpenAI 系列通过 `codex-docker` 设 `reasoning_effort = high`；OpenRouter 上 `qwen/qwen4-max`、`z-ai/glm-5.4`、`minimax/minimax-m4`、`deepseek/deepseek-v4.1-flash-1017` 均统一传入 `reasoning.effort = "high"`）。
+- **生成设置**：所有模型思考强度统一设为 **`high`**（OpenAI 系列通过 `codex-docker` 设 `reasoning_effort = high`；OpenRouter 上 `qwen/qwen4-max`、`z-ai/glm-5.4`、`minimax/minimax-m4`、`deepseek/deepseek-v4.1-flash-1017` 均统一传入 `reasoning.effort = "high"`）。`open_agentic` 模式下模型可在只读沙盒中自主执行多轮检索后输出细纲。
 - **裁判设置**：统一使用 `gpt-6-astra`，思考强度 **`high`**，AB/BA 正反双序盲评。
 
 | 排名 | 模型 | 评测模式 | 思考强度 | 样本数 | 模型均分 | 原著参考 | 分差 Δ | 对原著胜率 | 正反序一致率 | 疑似污染率 |

@@ -1,7 +1,7 @@
 # 评测结果汇总（20 样本 · 8 模型 · 双赛道 16 组配置）
 
 - **样本数**：20（跨题材与前文长度分层抽样）
-- **生成设置**：单轮（`rounds = 1`），`reasoning_effort = high`，`generation_summaries = true`
+- **生成设置**：思考强度统一为 `high`（`reasoning_effort = high`），`generation_summaries = true`；`open_agentic` 模式下支持多轮自主检索后输出细纲
 - **裁判设置**：同场匿名正反序盲评，`judge_model = gpt-6-astra`，`judge_effort = high`，`judge_summaries = true`
 - **说明**：
   - `Human` 指由原著第 N+1 章忠实转成的匿名同构细纲，这 20 条尚未逐条人工复查（`Unreviewed Refs = 20`）。
