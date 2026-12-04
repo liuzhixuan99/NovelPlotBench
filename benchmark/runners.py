@@ -72,7 +72,8 @@ def agent_loop(client: Client, model: str, system: str, user: str, box: ReadOnly
 
 def run_sample(data_dir: Path, sample: Sample, *, track: str, model: str, provider: str = "openai",
                effort: str | None = None, rounds: int = 1, include_summaries: bool = False,
-               image: str = DEFAULT_IMAGE, max_turns: int = 8, client: Client | None = None) -> dict:
+               image: str = DEFAULT_IMAGE, max_turns: int = 8, client: Client | None = None,
+               base_url: str | None = None) -> dict:
     if track not in ("standard_summary", "open_agentic") or rounds not in (1, 2):
         raise ValueError("Invalid track/rounds")
     if track == "standard_summary" and rounds != 1:
@@ -80,7 +81,7 @@ def run_sample(data_dir: Path, sample: Sample, *, track: str, model: str, provid
     if provider == "codex-docker" and rounds != 1:
         raise ValueError("codex-docker provider currently supports rounds=1 only")
     if provider != "codex-docker":
-        client = client or Client(provider)
+        client = client or Client(provider, base_url=base_url)
     with prefix_workspace(data_dir, sample, summaries=track == "standard_summary" or include_summaries) as folder:
         input_hash = workspace_hash(folder)
         system = GENERATION_PROMPT + f"\n当前N={sample.N}，请写第{sample.N + 1}章。"
@@ -148,7 +149,7 @@ def run_sample(data_dir: Path, sample: Sample, *, track: str, model: str, provid
 def run_track(data_dir: Path, samples: list[Sample], *, run_id: str, **options) -> int:
     identifier(run_id)
     folder = writable(data_dir / "runs" / run_id)
-    config = {k: v for k, v in options.items() if k != "client"}
+    config = {k: v for k, v in options.items() if k not in ("client", "base_url")}
     config["generation_prompt_sha256"] = digest(GENERATION_PROMPT)
     config["sample_ids"] = [s.sample_id for s in samples]
     config["sample_set_sha256"] = digest(json.dumps([s.to_dict() for s in samples], sort_keys=True, ensure_ascii=False))

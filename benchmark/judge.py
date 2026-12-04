@@ -5,7 +5,7 @@ import json
 import random
 from pathlib import Path
 
-from .api import Client, extract_json
+from .api import PROVIDERS, Client, extract_json
 from .builder import load_book
 from .paths import digest, identifier, inside, read_json, write_json
 from .runners import agent_loop
@@ -43,8 +43,8 @@ def anonymous_orders(model_text: str, human_text: str, *, seed: int = 20261202) 
 def judge_sample(data_dir: Path, sample: Sample, generation: dict, *, backend: str = "openai",
                  model: str = "gpt-6-astra", effort: str = "high", seed: int = 20261202,
                  include_summaries: bool = False, image: str = DEFAULT_IMAGE, max_turns: int = 8,
-                 client: Client | None = None) -> dict:
-    if backend not in ("openai", "codex-docker"):
+                 client: Client | None = None, base_url: str | None = None) -> dict:
+    if backend not in (*PROVIDERS, "codex-docker"):
         raise ValueError("Unsupported judge backend")
     gen = Generation(**{k: generation[k] for k in Generation.__dataclass_fields__})
     if gen.sample_id != sample.sample_id or digest(gen.text) != generation.get("text_sha256"):
@@ -69,7 +69,7 @@ def judge_sample(data_dir: Path, sample: Sample, generation: dict, *, backend: s
                 raw = run_codex(folder, prompt, model=model, effort=effort, image=image)
             else:
                 with ReadOnlySandbox(folder, image) as box:
-                    raw, trace = agent_loop(client or Client("openai"), model, JUDGE_PROMPT,
+                    raw, trace = agent_loop(client or Client(backend, base_url=base_url), model, JUDGE_PROMPT,
                         prompt[len(JUDGE_PROMPT):], box, effort=effort, max_turns=max_turns)
             parsed = extract_json(raw)
             ranking = validate_ranking(parsed, {c["cand_id"]: c["text"] for c in candidates})
@@ -95,7 +95,7 @@ def evaluate(data_dir: Path, samples: list[Sample], *, run_id: str, eval_id: str
     if any(s.sample_id not in config["sample_ids"] for s in samples):
         raise ValueError("Evaluation samples not in generation run")
     eval_folder = folder / "evaluations" / eval_id
-    eval_config = {k: v for k, v in options.items() if k != "client"}
+    eval_config = {k: v for k, v in options.items() if k not in ("client", "base_url")}
     eval_config["sample_ids"] = [s.sample_id for s in samples]
     config_path = eval_folder / "eval_config.json"
     if config_path.exists() and read_json(config_path) != eval_config:

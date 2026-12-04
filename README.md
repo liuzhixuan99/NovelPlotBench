@@ -7,12 +7,14 @@
 
 ---
 
-## 核心发现（20 样本初步评测）
+## 核心发现（20 样本 · 8 模型 · 5 大模型家族）
 
-在 20 个跨题材、跨前文深度（50–900+ 章）的分层样本上，将模型生成的下一章细纲与原著第 N+1 章转换的匿名参考细纲（`Human`）进行正反双序盲评：
+在 20 个跨题材、跨前文深度（50–900+ 章）的分层样本上，将 5 个模型家族（OpenAI、Qwen、GLM、MiniMax、DeepSeek）生成的下一章细纲与原著第 N+1 章转换的匿名参考细纲（`Human`）进行正反双序盲评：
 
 - **前沿模型仍大幅落后于原著作者**：表现最好的配置（`gpt-6.2-astra` · 自主检索模式）对原著胜率仅 **5%**，平均分差 **-12.30 分**（`75.58` vs `87.88`）。
-- **86% 的分差来自“节奏与气质”和“看点与落点”**：在“设定与逻辑”上最强模型已几乎追平原著（`13.28/15` vs `13.60/15`），但写出来的剧情普遍偏平淡、重善后、缺钩子。
+- **不同模型家族呈现截然不同的短板结构**：
+  - OpenAI 系列（`gpt-6.2-astra`）在**设定与逻辑**上几乎追平原著（`13.28/15` vs `13.60/15`），86% 的分差来自**节奏与气质**（`-6.28`）和**看点与落点**（`-4.33`）。
+  - 国产模型中，`qwen/qwen4-max` 在**看点与落点**上拿下全场最高分（**`21.82/30`**，甚至略高于 `gpt-6.2-astra` 的 `21.55`），`z-ai/glm-5.4` 与 `minimax/minimax-m4` 在看点上同样紧咬；但 4 个国产模型在**长篇设定一致性与人物衔接**上失分明显（`canon_and_logic_floor` 为 `7.05–9.15/15`，`character_and_world` 为 `10.72–12.55/20`），拉开了总分差距。
 - **自主检索模式（`open_agentic`）稳定优于摘要模式（`standard_summary`）**：同一模型在允许自主翻查前文时平均高出 **1.1–4.1 分**，但模型拿到检索工具后仍较少主动深挖几十章前的伏笔。
 
 ---
@@ -32,15 +34,21 @@
 | 6 | `gpt-6.2-sol` | `standard_summary`（摘要） | 20 | **68.70** | 88.92 | -20.23 | 0.0% | 100.0% | 0.0% |
 | 7 | `gpt-6-astra` | `standard_summary`（摘要） | 20 | **67.25** | 89.22 | -21.98 | 0.0% | 100.0% | 0.0% |
 | 8 | `gpt-6.1-sol` | `standard_summary`（摘要） | 20 | **65.33** | 89.28 | -23.95 | 0.0% | 100.0% | 0.0% |
+| 9 | `qwen/qwen4-max` | `standard_summary`（摘要） | 20 | **64.30** | 88.30 | -24.00 | 0.0% | 100.0% | 0.0% |
+| 10 | `z-ai/glm-5.4` | `standard_summary`（摘要） | 20 | **60.17** | 89.03 | -28.85 | 0.0% | 100.0% | 0.0% |
+| 11 | `minimax/minimax-m4` | `standard_summary`（摘要） | 20 | **58.30** | 89.08 | -30.77 | 0.0% | 100.0% | 0.0% |
+| 12 | `deepseek/deepseek-v4.1-flash-1017` | `standard_summary`（摘要） | 20 | **52.50** | 89.05 | -36.55 | 0.0% | 100.0% | 0.0% |
 
-### 差距拆解：以榜首 `gpt-6.2-astra`（自主检索）为例
+### 跨家族四维度对比（摘要模式 `standard_summary`）
 
-| 评分维度 | 满分 | 模型均分 | 原著均分 | 平均分差 |
-|---|---:|---:|---:|---:|
-| 节奏与气质（`rhythm_and_style_fit`） | 35 | 24.52 | 30.80 | **-6.28** |
-| 看点与落点（`reader_appeal_and_hook`） | 30 | 21.55 | 25.88 | **-4.33** |
-| 人物与衔接（`character_and_world`） | 20 | 16.23 | 17.65 | -1.43 |
-| 设定与逻辑（`canon_and_logic_floor`） | 15 | 13.28 | 13.60 | -0.33 |
+| 模型 | 节奏与气质 (/35) | 看点与落点 (/30) | 人物与衔接 (/20) | 设定与逻辑 (/15) | 表达扣分均值 | 总分 |
+|---|---:|---:|---:|---:|---:|---:|
+| **原著参考（Human）** | **30.85–31.25** | **25.75–26.48** | **17.62–18.10** | **13.60–13.90** | **0.00** | **88.10–89.28** |
+| `gpt-6.2-astra` | 24.40 | 21.18 | 16.02 | 12.88 | 0.00 | **74.47** |
+| `qwen/qwen4-max` | 22.00 | **21.82** | 12.55 | 8.60 | -0.68 | **64.30** |
+| `z-ai/glm-5.4` | 20.88 | 19.75 | 11.88 | 8.40 | -0.72 | **60.17** |
+| `minimax/minimax-m4` | 19.68 | 19.80 | 11.90 | 9.15 | -2.23 | **58.30** |
+| `deepseek/deepseek-v4.1-flash-1017` | 18.50 | 17.07 | 10.72 | 7.05 | -0.85 | **52.50** |
 
 ---
 
@@ -249,9 +257,17 @@ python -m benchmark.cli --help
    python -m benchmark.cli sample-split --data-dir data --name eval_split --size 100 --seed 20261202
    ```
 
-3. **生成前文摘要与匿名参考细纲**（API 凭证从 `~/.local/share/opencode/auth.json` 或 `~/.codex/auth.json` 读取）：
+3. **配置 API 凭证并生成前文摘要与匿名参考细纲**：
+
+   优先读取标准环境变量（也可回退读取 `~/.local/share/opencode/auth.json` 或 `~/.codex/auth.json`）：
+   - `openai`：`OPENAI_API_KEY`（可选 `OPENAI_BASE_URL`）
+   - `openrouter`：`OPENROUTER_API_KEY`
+   - `vercel`：`VERCEL_AI_GATEWAY_API_KEY`（或 `AI_GATEWAY_API_KEY`）
+   - `openai-compatible`：`OPENAI_COMPAT_API_KEY`（或 `OPENAI_API_KEY`）+ `--base-url`（或 `OPENAI_BASE_URL`），支持 DeepSeek、Kimi、GLM、MiniMax、Qwen、vLLM 等任意 OpenAI Chat Completions 兼容接口。
 
    ```bash
+   export OPENAI_API_KEY="sk-..."
+
    python -m benchmark.cli build-summaries --data-dir data --provider openai
    python -m benchmark.cli build-refs --data-dir data --split splits/eval_split.jsonl --provider openai --model gpt-6-astra --reasoning-effort high
    ```
@@ -261,11 +277,20 @@ python -m benchmark.cli --help
    ```bash
    docker build -f docker/Dockerfile.codex_judge -t novelplotbench-judge:latest .
 
-   # 摘要模式
+   # 摘要模式（无需 Docker；支持 OpenAI / OpenRouter / 任意 OpenAI 兼容接口）
    python -m benchmark.cli run-track --data-dir data --split splits/eval_split.jsonl \
      --track standard_summary --run-id run_a --provider openai --model gpt-6-astra --reasoning-effort high
 
-   # 自主检索模式
+   # 示例：接入 DeepSeek / 其他 OpenAI 兼容接口跑摘要模式
+   python -m benchmark.cli run-track --data-dir data --split splits/eval_split.jsonl \
+     --track standard_summary --run-id run_deepseek --provider openai-compatible \
+     --base-url https://api.deepseek.com/v1 --model deepseek-chat
+
+   # 示例：通过 OpenRouter 跑 Claude / Gemini 等跨家族模型
+   python -m benchmark.cli run-track --data-dir data --split splits/eval_split.jsonl \
+     --track standard_summary --run-id run_claude --provider openrouter --model anthropic/claude-sonnet-4
+
+   # 自主检索模式（需要 Docker 只读断网沙盒）
    python -m benchmark.cli run-track --data-dir data --split splits/eval_split.jsonl \
      --track open_agentic --run-id run_b --provider openai --model gpt-6-astra --rounds 1
    ```

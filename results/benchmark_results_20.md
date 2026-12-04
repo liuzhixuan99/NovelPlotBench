@@ -1,4 +1,4 @@
-# 初步评测结果（20 样本）
+# 评测结果汇总（20 样本 · 8 模型 · 12 组配置）
 
 - **样本数**：20（跨题材与前文长度分层抽样）
 - **生成设置**：单轮（`rounds = 1`），`reasoning_effort = high`，`generation_summaries = true`
@@ -17,5 +17,9 @@
 | `gpt-6.2-sol` | `standard_summary` | 20 | 0.000 | -20.23 | 68.70 | 88.92 | 1.000 | 0.000 | 20 |
 | `gpt-6-astra` | `standard_summary` | 20 | 0.000 | -21.98 | 67.25 | 89.22 | 1.000 | 0.000 | 20 |
 | `gpt-6.1-sol` | `standard_summary` | 20 | 0.000 | -23.95 | 65.33 | 89.28 | 1.000 | 0.000 | 20 |
+| `qwen/qwen4-max` | `standard_summary` | 20 | 0.000 | -24.00 | 64.30 | 88.30 | 1.000 | 0.100 | 20 |
+| `z-ai/glm-5.4` | `standard_summary` | 20 | 0.000 | -28.85 | 60.17 | 89.03 | 1.000 | 0.100 | 20 |
+| `minimax/minimax-m4` | `standard_summary` | 20 | 0.000 | -30.77 | 58.30 | 89.08 | 1.000 | 0.050 | 20 |
+| `deepseek/deepseek-v4.1-flash-1017` | `standard_summary` | 20 | 0.000 | -36.55 | 52.50 | 89.05 | 1.000 | 0.150 | 20 |
 
 > 逐题交互式看板见 [benchmark_results_20.html](benchmark_results_20.html)；完整 JSON 数据见 [benchmark_results_20.json](benchmark_results_20.json)。

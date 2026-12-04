@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import os
 import time
 import urllib.error
 import urllib.request
@@ -11,34 +12,76 @@ from .paths import SECRETS, read_json, reject_secrets
 
 BASES = {"openai": "https://api.openai.com/v1", "vercel": "https://ai-gateway.vercel.sh/v1",
          "openrouter": "https://openrouter.ai/api/v1"}
+PROVIDERS = (*BASES, "openai-compatible")
+ENV_KEYS = {
+    "openai": ("OPENAI_API_KEY",),
+    "openrouter": ("OPENROUTER_API_KEY",),
+    "vercel": ("VERCEL_AI_GATEWAY_API_KEY", "AI_GATEWAY_API_KEY"),
+    "openai-compatible": ("OPENAI_COMPAT_API_KEY", "OPENAI_API_KEY"),
+}
+ENV_BASES = {
+    "openai": ("OPENAI_BASE_URL",),
+    "openrouter": ("OPENROUTER_BASE_URL",),
+    "vercel": ("VERCEL_AI_GATEWAY_BASE_URL",),
+    "openai-compatible": ("OPENAI_COMPAT_BASE_URL", "OPENAI_BASE_URL"),
+}
+
+
+def resolve_base_url(provider: str, base_url: str | None = None) -> str:
+    if provider not in PROVIDERS:
+        raise ValueError("Unsupported provider")
+    url = (base_url or "").strip()
+    if not url:
+        for env_name in ENV_BASES[provider]:
+            val = os.environ.get(env_name, "").strip()
+            if val:
+                url = val
+                break
+    if not url:
+        url = BASES.get(provider, "")
+    url = url.rstrip("/")
+    if not url:
+        raise ValueError("Missing base_url for openai-compatible provider; pass --base-url or set OPENAI_BASE_URL")
+    if not (url.startswith("http://") or url.startswith("https://")):
+        raise ValueError("base_url must start with http:// or https://")
+    return url
 
 
 def credential(provider: str) -> str:
-    if provider not in BASES:
+    if provider not in PROVIDERS:
         raise ValueError("Unsupported provider")
-    auth = Path.home() / ".local/share/opencode/auth.json"
-    data = read_json(auth) if auth.exists() else {}
-    entry = data.get(provider, {})
-    key = entry.get("key") or entry.get("apiKey")
-    if not key and provider == "openai":
+    key = None
+    for env_name in ENV_KEYS[provider]:
+        val = os.environ.get(env_name, "").strip()
+        if val:
+            key = val
+            break
+    if not key:
+        auth = Path.home() / ".local/share/opencode/auth.json"
+        data = read_json(auth) if auth.exists() else {}
+        entry = data.get(provider, {})
+        key = entry.get("key") or entry.get("apiKey")
+    if not key and provider in ("openai", "openai-compatible"):
         codex = Path.home() / ".codex/auth.json"
         key = read_json(codex).get("OPENAI_API_KEY") if codex.exists() else None
     if not isinstance(key, str) or not key:
-        raise ValueError("Missing API credential in authorized auth files")
+        env_hint = "/".join(ENV_KEYS[provider])
+        raise ValueError(f"Missing API credential: set {env_hint} or configure auth.json")
     SECRETS.add(key)
     return key
 
 
 class Client:
-    def __init__(self, provider: str = "openai", timeout: int = 300):
-        if provider not in BASES:
+    def __init__(self, provider: str = "openai", timeout: int = 300, base_url: str | None = None):
+        if provider not in PROVIDERS:
             raise ValueError("Unsupported provider")
         self.provider = provider
         self.timeout = timeout
+        self.base_url = resolve_base_url(provider, base_url)
 
     def post(self, endpoint: str, body: dict) -> dict:
         key = credential(self.provider)
-        request = urllib.request.Request(BASES[self.provider] + endpoint,
+        request = urllib.request.Request(self.base_url + endpoint,
                                         data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
                                         headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"})
         for attempt in range(4):  # initial attempt + three retries

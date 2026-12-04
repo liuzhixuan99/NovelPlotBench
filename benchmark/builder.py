@@ -285,9 +285,9 @@ def _ensure_book_identity(data_dir: Path, meta: BookMeta, folder: Path,
 
 
 def build_summaries(data_dir: Path, book_ids: list[str], *, provider: str = "openai",
-                    client: Client | None = None, workers: int = 1) -> int:
-    client = client or Client(provider)
-    model_name = "gpt-6-luna" if provider == "openai" else "openai/gpt-6-luna"
+                    client: Client | None = None, workers: int = 1, base_url: str | None = None) -> int:
+    client = client or Client(provider, base_url=base_url)
+    model_name = "gpt-6-luna" if provider in ("openai", "openai-compatible") else "openai/gpt-6-luna"
     sys_prompt = (
         "请为下面这一章写一段忠实剧情摘要（90–140字纯中文自然段落），交代出场人物、核心事件因果、关系变化与章末状态。"
         "只总结【本章】内容，不要复述背景，不要输出标题、字数统计、英文备注或任何解释说明；"
@@ -386,8 +386,8 @@ def build_summaries(data_dir: Path, book_ids: list[str], *, provider: str = "ope
 
 def build_ref_outlines(data_dir: Path, samples: list[Sample], *, provider: str = "openai",
                        model: str = "gpt-6-astra", effort: str | None = "high",
-                       client: Client | None = None) -> int:
-    client = client or Client(provider)
+                       client: Client | None = None, base_url: str | None = None) -> int:
+    client = client or Client(provider, base_url=base_url)
     count = 0
     for sample in samples:
         meta = load_book(data_dir, sample.book_id)

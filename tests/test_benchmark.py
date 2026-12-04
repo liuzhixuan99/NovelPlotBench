@@ -13,10 +13,10 @@ from unittest.mock import Mock, patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from benchmark.api import Client
+from benchmark.api import Client, credential, resolve_base_url
 from benchmark.builder import (build_eval_split, build_full_pool, build_ref_outlines, build_summaries,
                                load_book, load_policy, load_samples)
-from benchmark.cli import main
+from benchmark.cli import main, parser
 from benchmark.judge import anonymous_orders, judge_sample
 from benchmark.metrics import aggregate, aggregate_pair, write_leaderboard
 from benchmark.paths import DEFAULT_SPLIT, SECRETS, digest, read_json, read_jsonl, temporary_directory, writable, write_json, write_jsonl, write_text
@@ -436,6 +436,50 @@ class BenchmarkTests(unittest.TestCase):
             write_jsonl(self.base / "scores.jsonl", [evaluation()])
             self.assertEqual(main(["leaderboard", *base, "--results", str(self.base / "scores.jsonl")]), 0)
         self.assertTrue((self.data / "reports/leaderboard.md").exists())
+
+    def test_env_credentials_and_openai_compatible_client(self):
+        with patch.dict("os.environ", {"OPENAI_API_KEY": "test-openai-env-key"}, clear=False):
+            try:
+                self.assertEqual(credential("openai"), "test-openai-env-key")
+                self.assertIn("test-openai-env-key", SECRETS)
+            finally:
+                SECRETS.discard("test-openai-env-key")
+        with patch.dict("os.environ", {"OPENROUTER_API_KEY": "test-or-env-key"}, clear=False):
+            try:
+                self.assertEqual(credential("openrouter"), "test-or-env-key")
+                self.assertIn("test-or-env-key", SECRETS)
+            finally:
+                SECRETS.discard("test-or-env-key")
+        with patch.dict("os.environ", {"OPENAI_COMPAT_API_KEY": "test-compat-key", "OPENAI_BASE_URL": "https://api.example.com/v1/"}, clear=False):
+            try:
+                self.assertEqual(credential("openai-compatible"), "test-compat-key")
+                self.assertEqual(resolve_base_url("openai-compatible"), "https://api.example.com/v1")
+                client = Client("openai-compatible")
+                self.assertEqual(client.base_url, "https://api.example.com/v1")
+                response = {"choices": [{"message": {"content": "兼容接口细纲"}, "finish_reason": "stop"}]}
+                with patch.object(client, "post", return_value=response) as post:
+                    self.assertEqual(client.complete("deepseek-chat", "s", "u", effort="high"), "兼容接口细纲")
+                    self.assertEqual(post.call_args.args[0], "/chat/completions")
+                    self.assertEqual(post.call_args.args[1]["reasoning_effort"], "high")
+            finally:
+                SECRETS.discard("test-compat-key")
+        with patch.dict("os.environ", {}, clear=True):
+            with self.assertRaises(ValueError):
+                resolve_base_url("openai-compatible")
+        with self.assertRaises(ValueError):
+            resolve_base_url("openai-compatible", "ftp://invalid.example.com")
+        parsed = parser().parse_args([
+            "run-track", "--track", "standard_summary", "--run-id", "ds_run",
+            "--provider", "openai-compatible", "--base-url", "https://api.deepseek.com/v1", "--model", "deepseek-chat",
+        ])
+        self.assertEqual(parsed.provider, "openai-compatible")
+        self.assertEqual(parsed.base_url, "https://api.deepseek.com/v1")
+        parsed_eval = parser().parse_args([
+            "eval", "--run-id", "ds_run", "--judge-backend", "openrouter",
+            "--base-url", "https://openrouter.ai/api/v1", "--judge-model", "anthropic/claude-sonnet-4",
+        ])
+        self.assertEqual(parsed_eval.judge_backend, "openrouter")
+        self.assertEqual(parsed_eval.base_url, "https://openrouter.ai/api/v1")
 
     def test_cli_module_subprocess(self):
         proc = subprocess.run([sys.executable, "-m", "benchmark.cli", "--help"], cwd=ROOT,

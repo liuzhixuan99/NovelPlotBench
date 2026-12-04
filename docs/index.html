@@ -618,9 +618,9 @@
         <div class="stat-sub">跨题材 · 前文深度 50–900+ 章</div>
       </div>
       <div class="stat-card">
-        <div class="stat-num">4</div>
+        <div class="stat-num">8</div>
         <div class="stat-label">参评前沿模型</div>
-        <div class="stat-sub">2 种模式共 8 组评测配置</div>
+        <div class="stat-sub">5 大模型家族 · 12 组评测配置</div>
       </div>
       <div class="stat-card">
         <div class="stat-num">5.0%</div>
@@ -642,9 +642,9 @@
         <p>百分制四维评分 + 逐字摘录原句的 AI 表达扣分（0 至 −25）；点开每行右侧链接可查看该配置的全部 20 题细纲与评语。</p>
       </div>
       <div class="segmented" role="tablist" aria-label="评测模式切换">
-        <button class="seg-btn active" id="tab-open_agentic" onclick="setTrack('open_agentic')">自主检索模式</button>
-        <button class="seg-btn" id="tab-standard_summary" onclick="setTrack('standard_summary')">摘要模式</button>
-        <button class="seg-btn" id="tab-all" onclick="setTrack('all')">全部对比</button>
+        <button class="seg-btn active" id="tab-all" onclick="setTrack('all')">全部总榜 (12)</button>
+        <button class="seg-btn" id="tab-standard_summary" onclick="setTrack('standard_summary')">摘要模式 · 8 模型同场</button>
+        <button class="seg-btn" id="tab-open_agentic" onclick="setTrack('open_agentic')">自主检索模式 (4)</button>
       </div>
     </div>
 
@@ -821,6 +821,50 @@ const LEADERBOARD = [
     order_agreement: 100.0,
     model_dims: { rhythm_and_style_fit: 21.73, reader_appeal_and_hook: 17.18, character_and_world: 14.60, canon_and_logic_floor: 12.97 },
     human_dims: { rhythm_and_style_fit: 31.25, reader_appeal_and_hook: 26.48, character_and_world: 17.93, canon_and_logic_floor: 13.62 }
+  },
+  {
+    model: "qwen/qwen4-max",
+    track: "standard_summary",
+    model_score: 64.30,
+    human_score: 88.30,
+    delta: -24.00,
+    win_rate: 0.0,
+    order_agreement: 100.0,
+    model_dims: { rhythm_and_style_fit: 22.00, reader_appeal_and_hook: 21.82, character_and_world: 12.55, canon_and_logic_floor: 8.60 },
+    human_dims: { rhythm_and_style_fit: 30.93, reader_appeal_and_hook: 25.75, character_and_world: 18.02, canon_and_logic_floor: 13.60 }
+  },
+  {
+    model: "z-ai/glm-5.4",
+    track: "standard_summary",
+    model_score: 60.17,
+    human_score: 89.03,
+    delta: -28.85,
+    win_rate: 0.0,
+    order_agreement: 100.0,
+    model_dims: { rhythm_and_style_fit: 20.88, reader_appeal_and_hook: 19.75, character_and_world: 11.88, canon_and_logic_floor: 8.40 },
+    human_dims: { rhythm_and_style_fit: 31.15, reader_appeal_and_hook: 25.93, character_and_world: 18.05, canon_and_logic_floor: 13.90 }
+  },
+  {
+    model: "minimax/minimax-m4",
+    track: "standard_summary",
+    model_score: 58.30,
+    human_score: 89.08,
+    delta: -30.77,
+    win_rate: 0.0,
+    order_agreement: 100.0,
+    model_dims: { rhythm_and_style_fit: 19.68, reader_appeal_and_hook: 19.80, character_and_world: 11.90, canon_and_logic_floor: 9.15 },
+    human_dims: { rhythm_and_style_fit: 31.20, reader_appeal_and_hook: 26.02, character_and_world: 18.10, canon_and_logic_floor: 13.75 }
+  },
+  {
+    model: "deepseek/deepseek-v4.1-flash-1017",
+    track: "standard_summary",
+    model_score: 52.50,
+    human_score: 89.05,
+    delta: -36.55,
+    win_rate: 0.0,
+    order_agreement: 100.0,
+    model_dims: { rhythm_and_style_fit: 18.50, reader_appeal_and_hook: 17.07, character_and_world: 10.72, canon_and_logic_floor: 7.05 },
+    human_dims: { rhythm_and_style_fit: 31.18, reader_appeal_and_hook: 26.05, character_and_world: 18.07, canon_and_logic_floor: 13.75 }
   }
 ];
 
@@ -831,7 +875,7 @@ const DIMS = [
   ["canon_and_logic_floor", "设定与逻辑", 15]
 ];
 
-let activeTrack = "open_agentic";
+let activeTrack = "all";
 let sortKey = "model_score";
 let sortAsc = false;
 
